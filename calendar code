@@ -1,0 +1,130 @@
+import javax.swing.*;                               //includes frame,label,panel
+import java.awt.*;                                  //includes color,fonts
+import java.awt.event.ActionEvent;                  //seconds change in clock
+import java.awt.event.ActionListener;               //update clock
+import java.text.SimpleDateFormat;                  //display formatted real-time date/time label
+import java.util.Calendar;                          //manage date/time functions
+import java.util.Date;                              //display current date/time after update
+
+public class DigitalClock extends JFrame { //use extends jrame to make it a window-based application
+    private JLabel timeLabel;
+    private JLabel dateLabel;
+    private CalendarPanel calendarPanel;
+
+    public DigitalClock() {
+        // Set up the frame
+        setTitle("Digital Clock");
+        setSize(400, 400); // Set the size of the frame
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        
+        // Create a panel with null layout
+        JPanel panel = new JPanel();  //act as container for components
+        panel.setLayout(null); // Use null layout
+        panel.setBackground(new Color(30, 30, 30)); // Dark background color
+        add(panel);
+
+        // Create labels
+        timeLabel = new JLabel("", SwingConstants.CENTER);
+        dateLabel = new JLabel("", SwingConstants.CENTER);
+        calendarPanel = new CalendarPanel(); // Create the calendar panel
+
+        // Set font color for time and date
+        timeLabel.setForeground(Color.RED); // Set clock font color to red
+        timeLabel.setFont(new Font("Arial", Font.BOLD, 30));
+        dateLabel.setForeground(new Color(173, 216, 230)); // Light blue color for date
+        dateLabel.setFont(new Font("Arial", Font.PLAIN, 18));
+
+        // Set bounds for the labels and calendar panel
+        timeLabel.setBounds(50, 30, 300, 40); // x, y, width, height
+        dateLabel.setBounds(50, 80, 300, 30); // x, y, width, height
+        calendarPanel.setBounds(10, 120, 380, 250); // x, y, width, height
+
+        // Add labels and calendar-panel to the panel
+        panel.add(timeLabel);
+        panel.add(dateLabel);
+        panel.add(calendarPanel); // Add the calendar-panel
+
+        // Start the clock
+        Timer timer = new Timer(1000, new ActionListener() //time runs every 1000milliseconds or 1 second
+          { public void actionPerformed(ActionEvent e) {
+                updateClock();  //update time and date
+            }
+        });
+        timer.start();
+
+        // Initial clock update
+        updateClock();  //calls once to immediately set the current time
+    }
+
+    private void updateClock() {
+        // Get current time and date
+        SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm:ss a");
+        SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, MMMM d, yyyy");
+        String currentTime = timeFormat.format(new Date());
+        String currentDate = dateFormat.format(new Date());
+
+        // Update labels
+        timeLabel.setText(currentTime);
+        dateLabel.setText(currentDate);
+        calendarPanel.repaint(); // Update the calendar display
+    }
+
+    public static void main(String[] args) {
+        // Create and display the clock
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                DigitalClock clock = new DigitalClock();
+                clock.setVisible(true);
+            }
+        });
+    }
+}
+
+// Custom panel for the calendar display
+class CalendarPanel extends JPanel {
+    public CalendarPanel() {
+        setBackground(new Color(50, 50, 50)); // Set calendar background color
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);   //call the superclass method to ensure component is drawn correctly
+        Graphics2D g2d = (Graphics2D) g;  //advanced drawing op
+
+        // Get current month, year, and day
+        Calendar calendar = Calendar.getInstance();  //get curent date and time
+        int month = calendar.get(Calendar.MONTH);    //get current month
+        int year = calendar.get(Calendar.YEAR);      //get current year
+        int currentDay = calendar.get(Calendar.DAY_OF_MONTH); // Get the current day of month
+
+        // Draw month and year
+        g2d.setFont(new Font("Arial", Font.BOLD, 16));
+        g2d.setColor(new Color(255, 215, 0)); // Gold color for month/year
+        g2d.drawString(new SimpleDateFormat("MMMM yyyy").format(calendar.getTime()), 10, 20);
+
+        // Draw days of the week
+        String[] days = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};  //array for weekday names
+        g2d.setColor(new Color(173, 216, 230)); // Light blue color for day names
+        for (int i = 0; i < days.length; i++) {
+            g2d.drawString(days[i], i * 50 + 10, 40);
+        }
+
+        // Draw the days of the month
+        calendar.set(Calendar.DAY_OF_MONTH, 1);  //set calendar to the 1st day of current month
+        int startDay = calendar.get(Calendar.DAY_OF_WEEK) - 1; // Adjust for 0-based index
+        int daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);   //to get total number of days in current month
+        //loop for each day of month
+        for (int day = 1; day <= daysInMonth; day++) {
+            int x = (startDay + day - 1) % 7 * 50 + 10;  //align position for day
+            int y = (startDay + day - 1) / 7 * 30 + 60;  //align rows of dates
+
+            // Highlight the current date
+            if (day == currentDay) {
+                g2d.setColor(Color.YELLOW); // Set highlight color
+                g2d.fillOval(x - 5, y - 15, 30, 30); // Draw circle around the current date
+                g2d.setColor(Color.BLACK); // Reset color for text
+            }
+            g2d.drawString(String.valueOf(day), x, y);  //draws the actual day number at x,y to ensure that calendar is filled
+        }
+    }
+}
